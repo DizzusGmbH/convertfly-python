@@ -13,7 +13,7 @@ from convertfly import ConvertFly
 
 client = ConvertFly(api_key="cvfly_sk_...")
 result = client.convert("report.md", to="pdf")
-print(result["url"])  # temporary download URL, valid 24h
+print(result["url"])  # download link, valid for 1 hour
 ```
 
 Get an API key from your [ConvertFly dashboard](https://convertfly.io/dashboard). Every account converts 10 files a day for free, through the API as on the website; beyond that, conversions use credits.

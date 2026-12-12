@@ -31,7 +31,7 @@ __all__ = [
     "verify_webhook",
 ]
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 DEFAULT_BASE_URL = "https://convertfly.io/api/v1"
 DEFAULT_TIMEOUT = 300.0  # seconds, for wait/convert
