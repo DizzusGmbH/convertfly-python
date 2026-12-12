@@ -31,7 +31,7 @@ __all__ = [
     "verify_webhook",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 DEFAULT_BASE_URL = "https://convertfly.io/api/v1"
 DEFAULT_TIMEOUT = 300.0  # seconds, for wait/convert
@@ -74,9 +74,7 @@ def _to_error(status: int, body: Any) -> ConvertFlyError:
     return ConvertFlyError(message, status=status, code=code, body=body)
 
 
-# ---------------------------------------------------------------------------
 # Webhook signatures
-# ---------------------------------------------------------------------------
 
 def sign_webhook(body: Union[str, bytes], secret: str, timestamp: int) -> str:
     """Compute a ConvertFly webhook signature.
@@ -122,9 +120,7 @@ def verify_webhook(
     return hmac.compare_digest(expected, signature)
 
 
-# ---------------------------------------------------------------------------
 # Resources
-# ---------------------------------------------------------------------------
 
 class JobsResource:
     def __init__(self, client: "ConvertFly"):
@@ -245,9 +241,7 @@ class TasksResource:
         )
 
 
-# ---------------------------------------------------------------------------
 # Client
-# ---------------------------------------------------------------------------
 
 class ConvertFly:
     """ConvertFly API client.
@@ -272,7 +266,7 @@ class ConvertFly:
         self.jobs = JobsResource(self)
         self.tasks = TasksResource(self)
 
-    # -- Low-level HTTP ------------------------------------------------------
+    # Low-level HTTP
 
     def request_raw(
         self,
@@ -310,7 +304,7 @@ class ConvertFly:
         _, data = self.request_raw(method, path, json=json, params=params)
         return data
 
-    # -- High-level helpers --------------------------------------------------
+    # High-level helpers
 
     def operations(self) -> Dict[str, Any]:
         """GET /operations (public)."""
@@ -342,7 +336,7 @@ class ConvertFly:
         if not to:
             raise ConvertFlyError('Missing "to" argument (target format, e.g. to="pdf")')
 
-        # ---- Read the input --------------------------------------------
+        # Read the input
         if isinstance(path, bytes):
             if not filename:
                 raise ConvertFlyError('The "filename" argument is required for bytes input')
@@ -355,7 +349,7 @@ class ConvertFly:
         ext = os.path.splitext(filename)[1].lstrip(".").lower()
         src_format = input_format or (ext or None)
 
-        # ---- Create the job --------------------------------------------
+        # Create the job
         convert_task: Dict[str, Any] = {
             "operation": "convert",
             "input": "import-1",
@@ -374,7 +368,7 @@ class ConvertFly:
             }
         )
 
-        # ---- Upload to the presigned URL -------------------------------
+        # Upload to the presigned URL
         import_task = next(
             (t for t in job.get("tasks", []) if t.get("operation") == "import/upload"), None
         )
@@ -406,7 +400,7 @@ class ConvertFly:
                 code="UPLOAD_FAILED",
             )
 
-        # ---- Confirm the upload ----------------------------------------
+        # Confirm the upload
         mime_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
         self.tasks.confirm_upload(
             import_task["id"],
@@ -483,7 +477,7 @@ class ConvertFly:
             "job": finished,
         }
 
-    # -- Webhooks ------------------------------------------------------------
+    # Webhooks
 
     @staticmethod
     def verify_webhook(

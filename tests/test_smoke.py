@@ -2,8 +2,7 @@
 
 No API key required: these only exercise public behavior.
 
-- GET /openapi.json: 200 once the spec route is deployed; 404 is accepted
-  today and reported as "pending deploy".
+- GET /openapi.json must return the OpenAPI 3.1 document.
 - POST /jobs without a key must return 401 with an error body.
 """
 
@@ -19,12 +18,9 @@ BASE = os.environ.get("CONVERTFLY_BASE_URL", "https://convertfly.io/api/v1")
 
 
 class TestLiveApiSmoke(unittest.TestCase):
-    def test_openapi_json_live_or_pending_deploy(self):
+    def test_openapi_json_returns_the_document(self):
         res = requests.get("%s/openapi.json" % BASE, timeout=30)
-        if res.status_code == 404:
-            print("openapi.json not deployed yet (404) - accepted as pending deploy")
-            return
-        self.assertEqual(res.status_code, 200, "expected 200 or 404, got %d" % res.status_code)
+        self.assertEqual(res.status_code, 200, "expected 200, got %d" % res.status_code)
         spec = res.json()
         self.assertTrue(str(spec.get("openapi", "")).startswith("3.1"))
         self.assertIn("/jobs", spec.get("paths", {}))
