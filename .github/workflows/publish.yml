@@ -1,0 +1,42 @@
+# Publishes the convertfly package to PyPI on every version tag push.
+# Authentication uses PyPI Trusted Publishing (OIDC): no token is stored in this repository.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    environment: pypi
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit tests
+        run: |
+          pip install requests
+          PYTHONPATH=src python -m unittest tests.test_webhook -v
+
+      - name: Tag must match the package version
+        run: 'test "$(PYTHONPATH=src python -c "import convertfly; print(convertfly.__version__)")" = "$GITHUB_REF_NAME"'
+
+      - name: Build
+        run: |
+          pip install build
+          python -m build
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1

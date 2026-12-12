@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "convertfly"
+version = "0.1.0"
+description = "Official Python SDK for the ConvertFly file conversion API"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "ConvertFly", email = "hello@convertfly.io" }]
+requires-python = ">=3.9"
+dependencies = ["requests>=2.28"]
+keywords = ["convertfly", "file conversion", "pdf", "convert", "api", "sdk"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://convertfly.io"
+Documentation = "https://convertfly.io/docs/api"
+Repository = "https://github.com/DizzusGmbH/convertfly-python"
+
+[tool.setuptools.packages.find]
+where = ["src"]
